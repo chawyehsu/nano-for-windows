@@ -133,6 +133,7 @@ try {
     if ($result.Failed.Count -gt 0) {
         Write-Host "Patch application failed: $($result.Failed -join ', ')" -ForegroundColor Red
         Write-Host "Workspace kept for inspection at $workspacePath" -ForegroundColor Yellow
+        $KeepWorkspace = $true
         exit 1
     }
 
@@ -141,6 +142,7 @@ try {
     if ($LASTEXITCODE -ne 0) {
         Write-Host "Build failed." -ForegroundColor Red
         Write-Host "Workspace kept for inspection at $workspacePath" -ForegroundColor Yellow
+        $KeepWorkspace = $true
         exit 1
     }
 

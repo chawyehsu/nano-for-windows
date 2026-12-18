@@ -94,6 +94,12 @@ Repeat until a verification pass is green:
    the `index a..b` lines when they no longer match.
 4. Retry the same patch up to 3 times.
 
+**Editing a hunk:** context lines and `-` lines must match the new sources
+exactly; `git am` runs without `--recount`, so the counts in `@@ -A,B +C,D @@`
+must equal the actual hunk lines. Line numbers are only search hints. Leave
+`index a..b` unchanged — it is ignored without `--3way`. If the slice lacks
+enough context, extract the release tarball to a temp dir and read the source.
+
 `-WorkingSet` is required here: the patches under test are `patches/latest`,
 while `-Version <new>` says which release to build them against. Both halves are
 explicit, so a pass cannot be produced by building the wrong sources.
