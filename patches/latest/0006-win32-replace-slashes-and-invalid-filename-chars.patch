@@ -32,7 +32,7 @@ index 8ad023f..4f1b46c 100644
  
  	if (!extension || strchr(extension, '/'))
  		extension = openfile->filename + strlen(openfile->filename);
-@@ -1575,7 +1578,7 @@ bool make_backup_of(char *realname, struct stat fileinfo)
+@@ -1558,7 +1561,7 @@ bool make_backup_of(const char *filename, struct stat fileinfo)
  		 * just use the file-name portion of the given path. */
  		if (thename) {
  			for (int i = 0; thename[i] != '\0'; i++)
@@ -40,14 +40,14 @@ index 8ad023f..4f1b46c 100644
 +				if (strchr("<>:\"/\\|?*", thename[i]))
  					thename[i] = '!';
  		} else
- 			thename = copy_of(tail(realname));
-@@ -2334,6 +2337,8 @@ char *expand_leading_tilde(const char *path)
+ 			thename = copy_of(tail(filename));
+@@ -2302,6 +2305,8 @@ char *expand_leading_tilde(const char *path)
+ 	detilded = nmalloc(strlen(home) + strlen(path + i) + 1);
+ 	sprintf(detilded, "%s%s", home, path + i);
  
- 	free(tilded);
- 
-+	normalize_slashes(retval);
++	normalize_slashes(detilded);
 +
- 	return retval;
+ 	return detilded;
  }
  
 diff --git a/src/history.c b/src/history.c

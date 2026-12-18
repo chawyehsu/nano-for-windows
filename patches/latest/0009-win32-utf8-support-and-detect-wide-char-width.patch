@@ -1,17 +1,30 @@
-From 98854e6525c9100801d1cba72277fe6cc4bd5cfa Mon Sep 17 00:00:00 2001
+From 16bb8ee9faf731318b2ca8051de33b50344f5bed Mon Sep 17 00:00:00 2001
 From: Chawye Hsu <su+git@chawyehsu.com>
 Date: Thu, 16 Apr 2026 00:42:53 +0800
 Subject: [PATCH 09/19] win32: utf8 support and detect wide char width
 
+preserve full Unicode codepoints in mbtowide()
+
+On Windows, wchar_t is 16 bits, so mbtowide() truncated a decoded four-byte
+UTF-8 sequence (for example U+1F600) to its low 16 bits (0xF600).  The
+width helpers in chars.c and winio.c then passed that truncated value to
+uc_width(), which returned 1 for the resulting private-use scalar, while
+PDCursesMod saw the full codepoint and advanced two cells.
+
+Change mbtowide() to output ucs4_t (gnulib's 32-bit Unicode type) so the
+full scalar is preserved, and update all callers to use ucs4_t locals.
+uc_width() now receives 0x1F600 and returns 2, matching PDCursesMod.
+
 Signed-off-by: Chawye Hsu <su+git@chawyehsu.com>
 ---
- src/chars.c | 7 ++++---
- src/nano.c  | 2 +-
- src/winio.c | 3 ++-
- 3 files changed, 7 insertions(+), 5 deletions(-)
+ src/chars.c      | 27 ++++++++++++++-------------
+ src/nano.c       |  2 +-
+ src/prototypes.h |  3 ++-
+ src/winio.c      |  7 ++++---
+ 4 files changed, 21 insertions(+), 18 deletions(-)
 
 diff --git a/src/chars.c b/src/chars.c
-index 41128d4..dcc7387 100644
+index cb98313..0aabecf 100644
 --- a/src/chars.c
 +++ b/src/chars.c
 @@ -20,6 +20,7 @@
@@ -22,7 +35,61 @@ index 41128d4..dcc7387 100644
  
  #include <ctype.h>
  #include <string.h>
-@@ -219,7 +220,7 @@ bool is_doublewidth(const char *ch)
+@@ -33,7 +34,7 @@
+ bool is_alpha_char(const char *c)
+ {
+ #ifdef ENABLE_UTF8
+-	wchar_t wc;
++	ucs4_t wc;
+ 
+ 	if (mbtowide(&wc, c) < 0)
+ 		return FALSE;
+@@ -49,7 +50,7 @@ bool is_alpha_char(const char *c)
+ bool is_alnum_char(const char *c)
+ {
+ #ifdef ENABLE_UTF8
+-	wchar_t wc;
++	ucs4_t wc;
+ 
+ 	if (mbtowide(&wc, c) < 0)
+ 		return FALSE;
+@@ -64,7 +65,7 @@ bool is_alnum_char(const char *c)
+ bool is_blank_char(const char *c)
+ {
+ #ifdef ENABLE_UTF8
+-	wchar_t wc;
++	ucs4_t wc;
+ 
+ 	if ((signed char)*c >= 0)
+ 		return (*c == ' ' || *c == '\t');
+@@ -94,7 +95,7 @@ bool is_cntrl_char(const char *c)
+ bool is_punct_char(const char *c)
+ {
+ #ifdef ENABLE_UTF8
+-	wchar_t wc;
++	ucs4_t wc;
+ 
+ 	if (mbtowide(&wc, c) < 0)
+ 		return FALSE;
+@@ -164,7 +165,7 @@ char control_mbrep(const char *c, bool isdata)
+ #ifdef ENABLE_UTF8
+ /* Convert the given multibyte sequence c to wide character wc, and return
+  * the number of bytes in the sequence, or -1 for an invalid sequence. */
+-int mbtowide(wchar_t *wc, const char *c)
++int mbtowide(ucs4_t *wc, const char *c)
+ {
+ 	if ((signed char)*c < 0 && using_utf8) {
+ 		unsigned char v1 = c[0];
+@@ -212,7 +213,7 @@ int mbtowide(wchar_t *wc, const char *c)
+ /* Return TRUE when the given character occupies two cells. */
+ bool is_doublewidth(const char *ch)
+ {
+-	wchar_t wc;
++	ucs4_t wc;
+ 
+ 	/* Only from U+1100 can code points have double width. */
+ 	if ((unsigned char)*ch < 0xE1 || !using_utf8)
+@@ -221,13 +222,13 @@ bool is_doublewidth(const char *ch)
  	if (mbtowide(&wc, ch) < 0)
  		return FALSE;
  
@@ -31,7 +98,14 @@ index 41128d4..dcc7387 100644
  }
  
  /* Return TRUE when the given character occupies zero cells. */
-@@ -240,7 +241,7 @@ bool is_zerowidth(const char *ch)
+ bool is_zerowidth(const char *ch)
+ {
+-	wchar_t wc;
++	ucs4_t wc;
+ 
+ 	/* Only from U+0300 can code points have zero width. */
+ 	if ((unsigned char)*ch < 0xCC || !using_utf8)
+@@ -242,7 +243,7 @@ bool is_zerowidth(const char *ch)
  		return FALSE;
  #endif
  
@@ -40,7 +114,16 @@ index 41128d4..dcc7387 100644
  }
  #endif /* ENABLE_UTF8 */
  
-@@ -325,7 +326,7 @@ int advance_over(const char *string, size_t *column)
+@@ -320,7 +321,7 @@ int advance_over(const char *string, size_t *column)
+ 			*column += 2;
+ 			return 2;
+ 		} else {
+-			wchar_t wc;
++			ucs4_t wc;
+ 			int charlen = mbtowide(&wc, string);
+ 
+ 			if (charlen < 0) {
+@@ -328,7 +329,7 @@ int advance_over(const char *string, size_t *column)
  				return 1;
  			}
  
@@ -49,11 +132,29 @@ index 41128d4..dcc7387 100644
  
  #if defined(__OpenBSD__)
  			*column += (width < 0 || wc >= 0xF0000) ? 1 : width;
+@@ -410,7 +411,7 @@ int mbstrncasecmp(const char *s1, const char *s2, size_t n)
+ {
+ #ifdef ENABLE_UTF8
+ 	if (using_utf8) {
+-		wchar_t wc1, wc2;
++		ucs4_t wc1, wc2;
+ 
+ 		while (*s1 && *s2 && n > 0) {
+ 			if ((signed char)*s1 >= 0 && (signed char)*s2 >= 0) {
+@@ -556,7 +557,7 @@ const char *mbstrchr(const char *string, const char *chr)
+ #ifdef ENABLE_UTF8
+ 	if (using_utf8) {
+ 		bool bad_s = FALSE, bad_c = FALSE;
+-		wchar_t ws, wc;
++		ucs4_t ws, wc;
+ 
+ 		if (mbtowide(&wc, chr) < 0) {
+ 			wc = (unsigned char)*chr;
 diff --git a/src/nano.c b/src/nano.c
-index 2288494..4681f2a 100644
+index 2ce2689..268875f 100644
 --- a/src/nano.c
 +++ b/src/nano.c
-@@ -1855,7 +1855,7 @@ int main(int argc, char **argv)
+@@ -1848,7 +1848,7 @@ int main(int argc, char **argv)
  #ifdef ENABLE_UTF8
  	/* If setting the locale is successful and it uses UTF-8, we will
  	 * need to use the multibyte functions for text processing. */
@@ -62,8 +163,29 @@ index 2288494..4681f2a 100644
  		using_utf8 = TRUE;
  #else
  	setlocale(LC_ALL, "");
+diff --git a/src/prototypes.h b/src/prototypes.h
+index 2a12967..8238a4c 100644
+--- a/src/prototypes.h
++++ b/src/prototypes.h
+@@ -19,6 +19,7 @@
+  **************************************************************************/
+ 
+ #include "definitions.h"
++#include "unitypes.h"
+ 
+ /* All external variables.  See global.c for their descriptions. */
+ 
+@@ -220,7 +221,7 @@ bool is_cntrl_char(const char *c);
+ bool is_word_char(const char *c, bool allow_punct);
+ char control_mbrep(const char *c, bool isdata);
+ #ifdef ENABLE_UTF8
+-int mbtowide(wchar_t *wc, const char *c);
++int mbtowide(ucs4_t *wc, const char *c);
+ bool is_doublewidth(const char *ch);
+ bool is_zerowidth(const char *ch);
+ #endif
 diff --git a/src/winio.c b/src/winio.c
-index a4e91ce..be75c74 100644
+index f2491d1..b3e7f8b 100644
 --- a/src/winio.c
 +++ b/src/winio.c
 @@ -21,6 +21,7 @@
@@ -74,7 +196,16 @@ index a4e91ce..be75c74 100644
  
  #include <ctype.h>
  #ifdef __linux__
-@@ -1900,7 +1901,7 @@ char *display_string(const char *text, size_t column, size_t span,
+@@ -1881,7 +1882,7 @@ char *display_string(const char *text, size_t column, size_t span,
+ 
+ #ifdef ENABLE_UTF8
+ 		int charlength, charwidth;
+-		wchar_t wc;
++		ucs4_t wc;
+ 
+ 		/* Convert a multibyte character to a single code. */
+ 		charlength = mbtowide(&wc, text);
+@@ -1897,7 +1898,7 @@ char *display_string(const char *text, size_t column, size_t span,
  		}
  
  		/* Determine whether the character takes zero, one, or two columns. */
@@ -83,5 +214,15 @@ index a4e91ce..be75c74 100644
  
  		/* Watch the number of zero-widths, to keep ample memory reserved. */
  		if (charwidth == 0 && --stowaways == 0) {
+@@ -2219,7 +2220,7 @@ void minibar(void)
+ 		char *this_position = openfile->current->data + openfile->current_x;
+ 		char *hexadecimal = nmalloc(9);
+ #ifdef ENABLE_UTF8
+-		wchar_t widecode;
++		ucs4_t widecode;
+ #endif
+ 
+ 		if (*this_position == '\0')
 -- 
-2.54.0.windows.1
+2.56.1.windows.2
+
