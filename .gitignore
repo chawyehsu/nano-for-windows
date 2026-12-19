@@ -26,6 +26,7 @@ core
 
 /po
 /doc
+/lib
 /src/nano
 /src/revision.h
 
