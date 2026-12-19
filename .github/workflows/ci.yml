@@ -20,5 +20,10 @@ jobs:
         with:
           global-environments: |
             jujutsu
+      # required to apply patches
+      - name: Configure Git identity
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - name: Build
         run: pixi run setup && pixi run build
