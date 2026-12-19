@@ -25,5 +25,8 @@ jobs:
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          jj git init .
+          jj bookmark track main
+          jj restore
       - name: Build
         run: pixi run setup && pixi run build
