@@ -111,11 +111,5 @@ function Invoke-SetupWorkingDir {
     Invoke-NewWorkingCopy -NanoVersion $NanoVersion -TarballPath $TarballPath
 }
 
-if (($PSVersionTable.PSVersion.Major) -gt 5) {
-    if (-not $IsWindows) {
-        Write-Error "This script is intended to run on Windows only."
-        exit 1
-    }
-}
 
 Invoke-SetupWorkingDir
