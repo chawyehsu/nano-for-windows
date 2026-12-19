@@ -30,6 +30,9 @@ core
 
 /src/nano
 /src/revision.h
+# patched
+/src/nano.ico
+/src/Makefile.in
 
 /ABOUT-NLS
 /INSTALL
