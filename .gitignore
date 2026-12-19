@@ -24,6 +24,8 @@ core
 .gdb_history
 .gdbinit
 
+/po
+/doc
 /src/nano
 /src/revision.h
 
