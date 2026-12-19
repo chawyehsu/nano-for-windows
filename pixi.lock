@@ -2,7 +2,7 @@ version: 7
 platforms:
 - name: linux-64
   virtual-packages:
-  - __unix=0
+  - __unix=0=0
   - __linux=4.18
   - __glibc=2.28
   - __archspec=0=x86_64
@@ -54,7 +54,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/sysroot_linux-64-2.28-h4ee821c_9.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda
       win-64:
-      - conda: https://conda.anaconda.org/chawyehsu/win-64/bear-4.0.3-h3c70cbc_0.conda
+      - conda: https://conda.anaconda.org/chawyehsu/win-64/bear-4.3.1-h3c70cbc_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/libgcc-devel_win-64-15.2.0-hbb59886_118.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/libstdcxx-devel_win-64-15.2.0-h0a72980_118.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/m2-autoconf-2.71.3-hc364b38_6.conda
@@ -141,12 +141,13 @@ packages:
   license: GPL-3.0-or-later
   size: 1737202
   timestamp: 1797053033020
-- conda: https://conda.anaconda.org/chawyehsu/win-64/bear-4.0.3-h3c70cbc_0.conda
-  sha256: 9247805ec45e508f3365ecb9ff73da8772df64773dd28c1b8cfa1a4f0d618b3c
-  md5: 7103ffc281de1add280e439bc3df9571
+- conda: https://conda.anaconda.org/chawyehsu/win-64/bear-4.3.1-h3c70cbc_0.conda
+  sha256: 56e490418d1e0de797686f66f78527c8cc18b7581d524bea1fba23b13fa33ad0
+  md5: 79547d1dac9fc86302956f9b54cfd0ad
+  attestations_sha256: c823ed534d3bdef11326f5eb289ac14f31332938dd6fa6c2bf2931295419b9cf
   license: GPL-3.0-or-later
-  size: 1211978
-  timestamp: 1770807832892
+  size: 1514829
+  timestamp: 1797053027941
 - conda: https://conda.anaconda.org/chawyehsu/win-64/mingw-w64-pdcursesmod-static-4.5.4-hf600117_2.conda
   sha256: df97c2a7f8c09a588da161f3456d7713884dd5b68c4cb9ecfc2964bf48c1ec00
   md5: 9bcff5d5e3cea1b5987625f130506184
