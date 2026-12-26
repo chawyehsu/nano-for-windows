@@ -151,7 +151,7 @@ repo [chawyehsu/conda-recipes], build logs are also available there.
 [pixi]: https://pixi.sh
 [Jujutsu]: https://www.jj-vcs.dev/
 [chawyehsu/conda-recipes]: https://github.com/chawyehsu/conda-recipes/tree/main/nano
-[Official build for Windows]: https://www.nano-editor.org/dist/win32-support/
+[Official build for Windows]: https://www.nano-editor.org/dist/windows/
 [lhmouse/nano-win]: https://github.com/lhmouse/nano-win
 [okibcn/nano-for-windows]: https://github.com/okibcn/nano-for-windows
 [what's the difference]: https://github.com/okibcn/nano-for-windows/issues/40#issuecomment-4343354155
